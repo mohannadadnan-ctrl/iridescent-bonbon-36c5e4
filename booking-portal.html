@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ملاذ السنديان — حجز مباشر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,600&family=Vazirmatn:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#1F3A2E;--gold:#C9A227;--cream:#F6F1E4;--bark:#5C4A37;--sage:#8FA08C;--line:rgba(31,58,46,.14);--danger:#A6402F;--ok:#3F6B4C;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--cream);color:var(--forest);font-family:'Vazirmatn',sans-serif;min-height:100vh;}
+body.en{font-family:'Inter',sans-serif;direction:ltr;}
+.serif{font-family:'Fraunces',serif;}
+.hero{background:var(--forest);color:var(--cream);padding:30px 20px;text-align:center;position:relative;}
+.hero h1{font-family:'Fraunces',serif;font-size:28px;}
+.hero .sub{font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin-top:5px;}
+.lang-btn{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:var(--cream);border-radius:999px;padding:6px 14px;font-size:12px;cursor:pointer;}
+body.en .lang-btn{left:auto;right:16px;}
+.wrap{max-width:600px;margin:0 auto;padding:20px 16px 80px;}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px;}
+.card h2{font-size:17px;margin-bottom:3px;}
+.sub-text{font-size:12px;color:var(--bark);opacity:.75;margin-bottom:14px;}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--bark);}
+.field{margin-bottom:14px;}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:#FCFAF4;color:var(--forest);}
+.btn{width:100%;background:var(--forest);color:var(--cream);border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn.gold{background:var(--gold);color:#142720;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn.ghost{background:transparent;color:var(--bark);font-size:13px;padding:10px;}
+.steps{display:flex;gap:6px;margin-bottom:18px;}
+.step{flex:1;height:4px;border-radius:2px;background:var(--line);}
+.step.done{background:var(--gold);}
+.step.active{background:var(--forest);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px;}
+.cal-head{font-size:10px;text-align:center;color:var(--bark);font-weight:700;padding:3px 0;}
+.cal-day{min-height:40px;border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;background:#FCFAF4;user-select:none;transition:background .1s;}
+.cal-day.empty{background:transparent;border:none;cursor:default;}
+.cal-day.blocked{background:#F4DDD7;color:#bbb;cursor:not-allowed;text-decoration:line-through;}
+.cal-day.past{opacity:.3;cursor:not-allowed;}
+.cal-day.sel{background:var(--forest);color:#fff;border-color:var(--forest);}
+.cal-day.inrange{background:rgba(31,58,46,.1);}
+.cal-day.today{font-weight:700;}
+.cal-controls{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-title{font-family:'Fraunces',serif;font-size:16px;font-weight:600;}
+.cal-nav{background:transparent;border:1px solid var(--line);border-radius:8px;padding:5px 13px;cursor:pointer;font-size:16px;}
+.quote{background:var(--forest);color:var(--cream);border-radius:14px;padding:18px;margin-bottom:16px;}
+.q-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.1);}
+.q-row:last-child{border:none;font-weight:700;font-size:16px;padding-top:10px;}
+.q-row .lbl{opacity:.8;}
+.alert{padding:11px 13px;border-radius:10px;font-size:13px;margin:8px 0;}
+.alert.ok{background:#E5EEE3;color:var(--ok);}
+.alert.err{background:#F4DDD7;color:var(--danger);}
+.success{text-align:center;padding:24px 10px;}
+.success .icon{font-size:56px;margin-bottom:12px;}
+.success h2{font-family:'Fraunces',serif;font-size:22px;margin-bottom:8px;}
+.success p{font-size:14px;color:var(--bark);line-height:1.75;}
+.req-id{font-family:'Fraunces',serif;font-size:22px;color:var(--gold);margin:12px 0;}
+.t-ar,.t-en{display:none;}
+body:not(.en) .t-ar{display:inline;}
+body.en .t-en{display:inline;}
+#setupBox{background:rgba(31,58,46,.05);border:1px dashed var(--sage);border-radius:14px;padding:16px;margin-bottom:14px;display:none;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <button class="lang-btn" id="langBtn">English</button>
+  <h1><span class="t-ar">ملاذ السنديان</span><span class="t-en">Syndian Ajloun</span></h1>
+  <div class="sub"><span class="t-ar">احجز مباشرة — شاليهات بوتيكية، عجلون</span><span class="t-en">Book Direct — Boutique Chalets, Ajloun</span></div>
+</div>
+
+<div class="wrap">
+
+  <!-- hidden admin setup: tap hero 5x to reveal -->
+  <div id="setupBox">
+    <label><span class="t-ar">رابط Google Apps Script</span><span class="t-en">Google Apps Script URL</span></label>
+    <input type="text" id="apiInput" placeholder="https://script.google.com/macros/s/…/exec">
+    <button class="btn" id="saveApiBtn" style="margin-top:8px;width:auto;padding:8px 18px;font-size:13px;">
+      <span class="t-ar">حفظ</span><span class="t-en">Save</span>
+    </button>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="dot1"></div>
+    <div class="step" id="dot2"></div>
+    <div class="step" id="dot3"></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="s1">
+    <div class="card">
+      <h2 class="t-ar">اختر الشاليه والتواريخ</h2>
+      <h2 class="t-en">Choose chalet &amp; dates</h2>
+      <p class="sub-text t-ar">اضغط يوم الوصول ثم يوم المغادرة</p>
+      <p class="sub-text t-en">Tap check-in then check-out date</p>
+      <div class="field"><label><span class="t-ar">الشاليه</span><span class="t-en">Chalet</span></label>
+        <select id="chaletSel"></select>
+      </div>
+      <div class="cal-controls">
+        <button class="cal-nav" id="prevM">‹</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button class="cal-nav" id="nextM">›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div style="font-size:13px;color:var(--bark);margin-bottom:8px;">
+        <span class="t-ar">الوصول: </span><span class="t-en">Check-in: </span><strong id="dIn">—</strong>
+        &nbsp;&rarr;&nbsp;
+        <span class="t-ar">المغادرة: </span><span class="t-en">Check-out: </span><strong id="dOut">—</strong>
+      </div>
+      <div id="a1"></div>
+      <button class="btn gold" id="toS2" disabled>
+        <span class="t-ar">التالي — عرض السعر ←</span><span class="t-en">Next — See price →</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="s2" style="display:none;">
+    <div class="quote" id="quoteBox"></div>
+    <div class="card">
+      <h2 class="t-ar">بياناتك</h2><h2 class="t-en">Your details</h2>
+      <div class="field"><label><span class="t-ar">الاسم الكامل *</span><span class="t-en">Full name *</span></label><input id="gName" autocomplete="name"></div>
+      <div class="field"><label><span class="t-ar">رقم الهاتف / واتساب *</span><span class="t-en">Phone / WhatsApp *</span></label><input id="gPhone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label><span class="t-ar">الجنسية / المدينة</span><span class="t-en">Nationality / City</span></label><input id="gNat"></div>
+      <div class="field"><label><span class="t-ar">ملاحظات أو طلبات خاصة</span><span class="t-en">Notes or special requests</span></label><textarea id="gNotes" rows="2"></textarea></div>
+      <div id="a2"></div>
+      <button class="btn gold" id="submitBtn">
+        <span class="t-ar">إرسال طلب الحجز</span><span class="t-en">Send booking request</span>
+      </button>
+      <button class="btn ghost" id="backBtn" style="margin-top:6px;">
+        <span class="t-ar">← رجوع</span><span class="t-en">← Back</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="s3" style="display:none;">
+    <div class="card">
+      <div class="success">
+        <div class="icon">🌿</div>
+        <h2><span class="t-ar">تم إرسال طلبك!</span><span class="t-en">Request sent!</span></h2>
+        <div class="req-id" id="reqId"></div>
+        <p class="t-ar">سيتواصل معك فريقنا قريباً لتأكيد الحجز وتفاصيل الدفع. شكراً لاختيارك ملاذ السنديان.</p>
+        <p class="t-en">Our team will contact you shortly to confirm your booking and share payment details. Thank you for choosing Syndian Ajloun.</p>
+        <div style="margin-top:14px;font-size:13px;color:var(--bark);" id="confDetail"></div>
+        <button class="btn gold" id="newBtn" style="margin-top:20px;">
+          <span class="t-ar">حجز آخر</span><span class="t-en">Another booking</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ─── CONFIG ─────────────────────────────────────────────────────────────
+   Admin: paste your Google Apps Script /exec URL in apiUrl below,
+   OR leave blank and configure by tapping the page header 5 times.
+──────────────────────────────────────────────────────────────────────── */
+var CFG = {
+  apiUrl: '',   // <── paste here: 'https://script.google.com/macros/s/.../exec'
+  chalets: [
+    {id:'north', ar:'الشاليه الشمالي', en:'North Chalet', rate:120},
+    {id:'south', ar:'الشاليه الجنوبي', en:'South Chalet', rate:120}
+  ],
+  secDeposit: 50
+};
+
+/* ─── helpers ─── */
+var isEn = false;
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return document.querySelectorAll(s); };
+
+function getApiUrl(){
+  if(CFG.apiUrl) return CFG.apiUrl;
+  try{ return localStorage.getItem('oak_portal_api')||''; }catch(e){ return ''; }
+}
+function saveApiUrl(u){ CFG.apiUrl=u; try{ localStorage.setItem('oak_portal_api',u); }catch(e){} }
+function fmt(n){ return Number(n).toLocaleString(isEn?'en-JO':'ar-JO'); }
+
+/* ─── language ─── */
+$('#langBtn').addEventListener('click', function(){
+  isEn=!isEn;
+  document.body.classList.toggle('en',isEn);
+  document.documentElement.dir=isEn?'ltr':'rtl';
+  $('#langBtn').textContent=isEn?'العربية':'English';
+  fillChalets(); renderCal(); buildQuote();
+});
+
+/* ─── admin 5-tap ─── */
+var taps=0;
+document.querySelector('.hero').addEventListener('click',function(){
+  if(++taps>=5){ taps=0; var b=$('#setupBox'); b.style.display=b.style.display==='none'?'block':'none'; $('#apiInput').value=getApiUrl(); }
+});
+$('#saveApiBtn').addEventListener('click',function(){
+  var u=$('#apiInput').value.trim();
+  if(u){ saveApiUrl(u); $('#setupBox').style.display='none'; fetchBlocked(); }
+});
+
+/* ─── state ─── */
+var blocked={};   // {chaletId: Set<'YYYY-MM-DD'>}
+var ch=CFG.chalets[0].id;
+var selIn=null, selOut=null;
+var calY=new Date().getFullYear(), calM=new Date().getMonth();
+var TODAY=new Date(); TODAY.setHours(0,0,0,0);
+
+/* ─── chalets ─── */
+function fillChalets(){
+  var s=$('#chaletSel'), prev=s.value||ch;
+  s.innerHTML=CFG.chalets.map(function(c){ return '<option value="'+c.id+'">'+(isEn?c.en:c.ar)+'</option>'; }).join('');
+  s.value=prev; ch=s.value;
+}
+$('#chaletSel').addEventListener('change',function(){ ch=this.value; selIn=null; selOut=null; renderCal(); });
+
+/* ─── fetch blocked dates ─── */
+async function fetchBlocked(){
+  var url=getApiUrl(); if(!url) return;
+  try{
+    var r=await fetch(url+'?key=bookings',{redirect:'follow',cache:'no-cache'});
+    var j=await r.json();
+    if(j&&j.value){
+      var bks=JSON.parse(j.value);
+      blocked={};
+      CFG.chalets.forEach(function(c){ blocked[c.id]=new Set(); });
+      bks.filter(function(b){ return b.status!=='cancelled'; }).forEach(function(b){
+        var cur=new Date(b.checkin), end=new Date(b.checkout);
+        while(cur<end){
+          if(!blocked[b.chalet]) blocked[b.chalet]=new Set();
+          blocked[b.chalet].add(cur.toISOString().slice(0,10));
+          cur.setDate(cur.getDate()+1);
+        }
+      });
+      renderCal();
+    }
+  }catch(e){ console.error(e); }
+}
+
+/* ─── calendar ─── */
+var MAR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var MAE=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAR=['أحد','إثن','ثلا','أرب','خمي','جمع','سبت'];
+var DAE=['Su','Mo','Tu','We','Th','Fr','Sa'];
+
+function isBlock(ds){ return blocked[ch]&&blocked[ch].has(ds); }
+function inRange(d){ return selIn&&selOut&&d>new Date(selIn)&&d<new Date(selOut); }
+
+function renderCal(){
+  $('#calTitle').textContent=(isEn?MAE:MAR)[calM]+' '+calY;
+  var first=new Date(calY,calM,1);
+  var dim=new Date(calY,calM+1,0).getDate();
+  var dow=first.getDay();
+  var days=isEn?DAE:DAR;
+  var h=days.map(function(d){ return '<div class="cal-head">'+d+'</div>'; }).join('');
+  for(var i=0;i<dow;i++) h+='<div class="cal-day empty"></div>';
+  for(var d=1;d<=dim;d++){
+    var date=new Date(calY,calM,d);
+    var ds=date.toISOString().slice(0,10);
+    var past=date<TODAY;
+    var blk=isBlock(ds);
+    var isSel=(selIn&&ds===selIn)||(selOut&&ds===selOut);
+    var ir=inRange(date);
+    var isToday=date.getTime()===TODAY.getTime();
+    var cls='cal-day'+(past?' past':blk?' blocked':isSel?' sel':ir?' inrange':'')+(isToday?' today':'');
+    var attr=(!past&&!blk)?(' data-d="'+ds+'"'):'';
+    h+='<div class="'+cls+'"'+attr+'>'+d+'</div>';
+  }
+  $('#calGrid').innerHTML=h;
+  $$('#calGrid [data-d]').forEach(function(el){ el.addEventListener('click',function(){ onDay(this.dataset.d); }); });
+  $('#dIn').textContent=selIn||'—'; $('#dOut').textContent=selOut||'—';
+  $('#toS2').disabled=!(selIn&&selOut);
+}
+
+function onDay(ds){
+  if(!selIn||(selIn&&selOut)){ selIn=ds; selOut=null; }
+  else if(ds<=selIn){ selIn=ds; selOut=null; }
+  else{
+    var cur=new Date(selIn); cur.setDate(cur.getDate()+1);
+    var end=new Date(ds); var hasBlk=false;
+    while(cur<end){ if(isBlock(cur.toISOString().slice(0,10))){ hasBlk=true; break; } cur.setDate(cur.getDate()+1); }
+    if(hasBlk){
+      $('#a1').innerHTML='<div class="alert err">'+(isEn?'Range includes a booked date — please choose different dates.':'الفترة تتضمن تاريخاً محجوزاً — اختر تواريخ أخرى.')+'</div>';
+      selIn=null; selOut=null;
+    } else { selOut=ds; $('#a1').innerHTML=''; }
+  }
+  renderCal();
+}
+
+$('#prevM').addEventListener('click',function(){ calM--; if(calM<0){calM=11;calY--;} renderCal(); });
+$('#nextM').addEventListener('click',function(){ calM++; if(calM>11){calM=0;calY++;} renderCal(); });
+
+/* ─── steps ─── */
+function goStep(n){
+  ['s1','s2','s3'].forEach(function(id,i){ $('#'+id).style.display=i+1===n?'block':'none'; });
+  ['dot1','dot2','dot3'].forEach(function(id,i){
+    var el=$('#'+id); el.classList.remove('active','done');
+    if(i+1===n) el.classList.add('active'); else if(i+1<n) el.classList.add('done');
+  });
+}
+
+$('#toS2').addEventListener('click',function(){ buildQuote(); goStep(2); });
+$('#backBtn').addEventListener('click',function(){ goStep(1); });
+$('#newBtn').addEventListener('click',function(){
+  selIn=null; selOut=null; renderCal();
+  ['gName','gPhone','gNat','gNotes'].forEach(function(id){ $('#'+id).value=''; });
+  goStep(1);
+});
+
+/* ─── quote ─── */
+function getRate(){ var c=CFG.chalets.find(function(c){ return c.id===ch; }); return c?c.rate:100; }
+function nights(){ return selIn&&selOut?Math.max(1,Math.round((new Date(selOut)-new Date(selIn))/86400000)):0; }
+function chaletName(){ var c=CFG.chalets.find(function(c){ return c.id===ch; }); return c?(isEn?c.en:c.ar):''; }
+
+function buildQuote(){
+  var n=nights(), r=getRate(), sub=n*r;
+  $('#quoteBox').innerHTML=
+    '<div class="q-row"><span class="lbl">'+chaletName()+'</span></div>'+
+    '<div class="q-row"><span class="lbl">'+(isEn?'Check-in':'الوصول')+'</span><span>'+selIn+'</span></div>'+
+    '<div class="q-row"><span class="lbl">'+(isEn?'Check-out':'المغادرة')+'</span><span>'+selOut+'</span></div>'+
+    '<div class="q-row"><span class="lbl">'+(isEn?'Nights':'الليالي')+'</span><span>'+n+'</span></div>'+
+    '<div class="q-row"><span class="lbl">'+(isEn?'Rate/night':'سعر الليلة')+'</span><span>'+fmt(r)+' JD</span></div>'+
+    '<div class="q-row"><span class="lbl">'+(isEn?'Refundable security deposit':'تأمين مسترد')+'</span><span>'+fmt(CFG.secDeposit)+' JD</span></div>'+
+    '<div class="q-row"><span class="lbl">'+(isEn?'Estimated total':'الإجمالي التقريبي')+'</span><span>'+fmt(sub)+' JD</span></div>';
+}
+
+/* ─── submit ─── */
+$('#submitBtn').addEventListener('click', async function(){
+  var name=$('#gName').value.trim(), phone=$('#gPhone').value.trim();
+  if(!name||!phone){ $('#a2').innerHTML='<div class="alert err">'+(isEn?'Please enter your name and phone.':'يرجى إدخال الاسم ورقم الهاتف.')+'</div>'; return; }
+  var url=getApiUrl();
+  if(!url){ $('#a2').innerHTML='<div class="alert err">'+(isEn?'Portal not configured yet.':'البوابة غير مضبوطة بعد.')+'</div>'; return; }
+  var btn=$('#submitBtn'); btn.disabled=true;
+  btn.innerHTML='<span class="t-ar">جارٍ الإرسال…</span><span class="t-en">Sending…</span>';
+
+  var rid='REQ-'+Date.now().toString(36).toUpperCase().slice(-6);
+  var req={
+    id:rid, guestName:name, phone:phone,
+    nationality:$('#gNat').value.trim(), notes:$('#gNotes').value.trim(),
+    chalet:ch, checkin:selIn, checkout:selOut,
+    nights:nights(), rate:getRate(), total:nights()*getRate(),
+    status:'pending', submittedAt:new Date().toISOString()
+  };
+
+  try{
+    // read existing pending, append, write back
+    var existing=[];
+    try{
+      var gr=await fetch(url+'?key=pending_requests',{redirect:'follow',cache:'no-cache'});
+      var gj=await gr.json();
+      if(gj&&gj.value) existing=JSON.parse(gj.value);
+    }catch(e){}
+    existing.push(req);
+    var pr=await fetch(url,{
+      method:'POST',redirect:'follow',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify({key:'pending_requests',value:JSON.stringify(existing)})
+    });
+    var pj=await pr.json();
+    if(!pj||!pj.success) throw new Error('save failed');
+    // success
+    $('#reqId').textContent=rid;
+    $('#confDetail').innerHTML='<strong>'+chaletName()+'</strong> · '+selIn+' → '+selOut+'<br>'+(isEn?'Est. total: ':'الإجمالي التقريبي: ')+fmt(nights()*getRate())+' JD';
+    goStep(3);
+  }catch(e){
+    console.error(e);
+    $('#a2').innerHTML='<div class="alert err">'+(isEn?'Error sending — please try again or contact us directly.':'خطأ في الإرسال — حاول مرة أخرى أو تواصل معنا مباشرة.')+'</div>';
+    btn.disabled=false;
+    btn.innerHTML='<span class="t-ar">إرسال طلب الحجز</span><span class="t-en">Send booking request</span>';
+  }
+});
+
+/* ─── init ─── */
+fillChalets();
+renderCal();
+goStep(1);
+fetchBlocked();
+</script>
+</body>
+</html>
